@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Analysis Hub — PRISM+BISECT{% endblock %}
+{% block head %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="tag-label"><span class="sig">▸</span> ANALYSIS HUB / GENE·ISOFORM CART</div>
+  <h1>Analysis Hub</h1>
+  <p class="muted mono" style="font-size:.86rem">Cases you've pushed from the cart — notes and observations, in one place.</p>
+</section>
+
+<section class="hub-cart" id="hub-cart"></section>
+
+<!-- 이전엔 여기 4개 alternative-splicing 정적 연구결과 패널(dilution law/splice-size/microexon/
+     domain-direction)이 있었으나, 활성 데이터셋과 무관하게 항상 같은 내용만 보여줘서 "내 데이터의
+     splicing 패턴을 보고 싶다"는 원래 취지와 어긋났다. 그 4개는 배경지식/방법론 레퍼런스로
+     Tutorial(§Alternative Splicing)로 옮기고, 여기엔 실제 활성 데이터셋(데모 tissue 또는 업로드)
+     기준으로 계산되는 동적 패널만 남긴다. -->
+<section class="panels">
+  <div class="panel wide">
+    <h3><span class="ix">§</span>Your dataset's alternative splicing</h3>
+    <p class="cap sm muted">Computed live from whichever dataset is currently active (demo tissue or your
+      own upload) — canonical-anchored isoform pairs within each gene, same difflib-based edit-size/
+      microexon logic and domain-direction severity projection used in the research findings (see
+      <a href="{{ url_for('tutorial.home') }}#alt-splicing">Tutorial: Alternative Splicing Landscape</a>
+      for the methodology and how these numbers were originally established). Requires a GTF/GFF at
+      upload time — without gene-level isoform grouping there is no "pair" to compare.</p>
+    <div id="altSplicingBody">
+      <p class="cap" id="altSplicingStatus">Loading…</p>
+      <div id="altSpliceSizePlot"></div>
+      <p class="cap" id="altSpliceSizeCap"></p>
+      <div id="altMicroexonPlot"></div>
+      <p class="cap" id="altMicroexonCap"></p>
+      <div id="altDomainDirectionPlot"></div>
+      <p class="cap" id="altDomainDirectionCap"></p>
+    </div>
+  </div>
+
+  <div class="panel wide">
+    <h3><span class="ix">§</span>GO-term candidate validation (stage-2)</h3>
+    <p class="cap sm muted">Brain 672-term GO screening (LR probe, 5-fold CV) flagged 25 candidates at
+      AUPRC&gt;0.5 — a ranking filter only, not a validation. Stage-2 re-runs each candidate through the
+      production 5-seed MLP ensemble (train/held-out-test split, identical architecture to the 18
+      production terms), then checks the result against a <b>gene-permutation null</b> (same predicted
+      scores, gene-level label shuffle — labels are gene-level attributes, so this tests whether the
+      signal is tied to which genes are actually positive, not an artifact of gene clustering) and a
+      <b>gene-level bootstrap 95% CI</b> (resampling genes, not isoforms, so correlated same-gene
+      isoforms don't inflate confidence). A term is <b>validated</b> only if its CI lower bound clears
+      the null's 97.5th percentile. GO-enrichment dot-plot convention (clusterProfiler-style): dot
+      size=n_pos (test-set positive isoforms), color=validated/fail, horizontal bar=95% CI, gray tick=
+      null ceiling.</p>
+    <div id="goStage2Plot"></div>
+    <p class="cap" id="goStage2Cap"></p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/instrument.js') }}"></script>
+<script src="{{ url_for('static', filename='js/hub.js') }}"></script>
+<script src="{{ url_for('static', filename='js/splicing_findings.js') }}"></script>
+<script src="{{ url_for('static', filename='js/alt_splicing_active.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Large artefacts not distributed via git
+*.npy
+*.npz
+*.h5
+*.pt
+*.pth
+*.hmm
+toolkit/result/*
+!toolkit/result/.gitkeep
+app/data/uploads/
+
+# Training assets the scoring stage needs are an explicit exception
+!prism/data/esm2_train_human_t30_150M.npy
+!prism/data/raw_data/data/id_lists/train_gene_list.npy

@@ -1,0 +1,12 @@
+name: prism-bisect-toolkit
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.9
+  - hmmer=3.4          # provides the `hmmscan` binary used by 01_hmmscan
+  - pip
+  - pip:
+      - -r ../requirements_training.txt   # torch, fair-esm, numpy, scipy, scikit-learn, biopython, ...
+      - tensorflow==2.11.0                # 03_prism/score_new_isoforms.py (Keras ensemble head)

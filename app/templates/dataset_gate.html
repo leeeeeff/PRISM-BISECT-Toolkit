@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ tab_name }} — PRISM+BISECT{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="tag-label"><span class="sig">▸</span> {{ tab_name|upper }}</div>
+  <h1>{{ tab_name }}</h1>
+</section>
+<section class="panels">
+  <div class="panel wide">
+    {% if reason == 'none' %}
+      <p class="cap">No dataset is active yet. Head to
+        <a href="{{ url_for('mydata.home') }}">My Data</a> to upload your own isoforms or pick one
+        of the existing demo datasets — once selected there, it applies here too automatically.</p>
+    {% else %}
+      <p class="cap">This tab isn't built yet for the current dataset
+        (<b>{{ active_dataset.tissue if active_dataset.kind == 'demo' else 'your uploaded data' }}</b>).
+        The {{ tab_name }} deep-dive view only exists for the Brain·672 GO demo dataset today — see
+        <a href="{{ url_for('mydata.home') }}">My Data</a> for what's available for this dataset, or
+        switch to the Brain demo there.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
